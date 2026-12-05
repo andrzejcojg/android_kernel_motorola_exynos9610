@@ -612,9 +612,15 @@ static int __initdata do_skip_initramfs;
 
 static int __init skip_initramfs_param(char *str)
 {
+	/*
+	 * Halium: the Motorola bootloader passes skip_initramfs on every normal
+	 * (non-recovery) boot of this system-as-root device. Ignore it, so the
+	 * kernel always unpacks the Halium ramdisk from boot.img instead of
+	 * mounting the Android system partition as root.
+	 */
 	if (*str)
 		return 0;
-	do_skip_initramfs = 1;
+	pr_info("initramfs: ignoring skip_initramfs (Halium)\n");
 	return 1;
 }
 __setup("skip_initramfs", skip_initramfs_param);
