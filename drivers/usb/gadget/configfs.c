@@ -459,12 +459,15 @@ static int config_usb_cfg_link(
 		goto out;
 	}
 
-#ifdef CONFIG_USB_CONFIGFS_UEVENT
-	list_add_tail(&f->list, &gi->linked_func);
-#else
-	/* stash the function until we bind it to the gadget */
+	/*
+	 * Halium: always stash the function in the config, like mainline
+	 * configfs. Samsung's composite parks linked functions on
+	 * gi->linked_func until "functions" is written to android0, so plain
+	 * configfs users (usb-moded) fail with "needs at least one function"
+	 * and cannot unlink functions. functions_store() keeps working: it
+	 * simply finds nothing left to move.
+	 */
 	list_add_tail(&f->list, &cfg->func_list);
-#endif
 	ret = 0;
 out:
 	mutex_unlock(&gi->lock);
