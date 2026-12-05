@@ -2213,6 +2213,16 @@ static int __init console_setup(char *str)
 		return 1;
 
 	/*
+	 * Halium: the Motorola bootloader rewrites every console= argument to
+	 * console=null. That leaves no registered console, so opening
+	 * /dev/console fails with -ENODEV and the initramfs cannot hand over
+	 * to the Ubuntu Touch init (run-init needs /dev/console). Ignore it,
+	 * so the default VT console (tty0) gets registered instead.
+	 */
+	if (!strcmp(str, "null"))
+		return 1;
+
+	/*
 	 * Decode str into name, index, options.
 	 */
 	if (str[0] >= '0' && str[0] <= '9') {
