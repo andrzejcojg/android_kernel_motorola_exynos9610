@@ -235,6 +235,13 @@ static ssize_t abox_log_file_read(struct file *file, char __user *buf,
 
 	mutex_lock(&info->lock);
 
+	/* Halium: no ABOX firmware -> no log buffer; reading it hits
+	 * HARDENED_USERCOPY BUG() in main_abox and panics the kernel. */
+	if (unlikely(!kernel_buffer->buffer)) {
+		mutex_unlock(&info->lock);
+		return -ENODATA;
+	}
+
 	if (first) {
 		info->file_index = likely(kernel_buffer->wrap) ?
 				kernel_buffer->index : 0;
