@@ -440,6 +440,7 @@ static int nt36672a_probe(struct dsim_device *dsim)
 		pr_err("failed to register backlight device!\n");
 
 	bd->props.max_brightness = MAX_BRIGHTNESS;
+	bd->props.type = BACKLIGHT_PLATFORM; /* Halium: win over dummy "hbm" (raw) */
 	bd->props.brightness = DEFAULT_BRIGHTNESS;
 	dsim->max_brightness = MAX_BRIGHTNESS;
 	dsim->brightness = DEFAULT_BRIGHTNESS;
